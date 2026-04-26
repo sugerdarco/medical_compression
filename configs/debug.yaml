@@ -1,0 +1,52 @@
+# Debug config — tiny model, few epochs, for sanity checks
+
+experiment:
+  name: "medical_compression_debug"
+  seed: 42
+  output_root: "output_debug"
+  checkpoint_dir: "checkpoints_debug"
+
+data:
+  input_root: "~/data/medical"
+  image_size: 128                          # Smaller for fast debug
+  intensity_range: [0.0, 1.0]
+  supported_extensions: [.png, .jpg, .jpeg, .dcm, .nii, .nii.gz]
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  num_workers: 2
+
+model:
+  wavelet: "haar"
+  dwt_levels: 1
+  attention_heads: 4
+  embed_dim: 32
+  encoder_channels: [32, 64]
+  latent_dim: 64
+  dnn_window: "3x3"
+  dnn_hidden_layers_3x3: [20, 18, 5, 1]
+  dnn_hidden_layers_1x8: [20, 18, 5, 2]
+  spatial_filter_size: 3
+
+training:
+  batch_size: 4
+  epochs: 3
+  optimizer: "adam"
+  learning_rate: 0.0002
+  adam_betas: [0.9, 0.999]
+  weight_initialization: "xavier_normal"
+  dropout: 0.3
+  early_stopping_patience: 2
+  loss_weights:
+    mse: 1.0
+    perceptual: 0.1
+    kl_divergence: 0.001
+  log_every_n_steps: 1
+  save_every_n_epochs: 1
+  validate_every_n_epochs: 1
+
+gpu:
+  mode: "single"
+  single_device_id: 0
+  multi_device_ids: [3, 7]
+  ddp_backend: "nccl"
